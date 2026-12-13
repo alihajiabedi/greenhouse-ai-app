@@ -1,0 +1,367 @@
+#:import get_color_from_hex kivy.utils.get_color_from_hex
+#:import dp kivy.metrics.dp
+#:import sp kivy.metrics.sp
+
+#:set C_BG get_color_from_hex('#121A15')
+#:set C_BAR get_color_from_hex('#0C120E')
+#:set C_SURFACE get_color_from_hex('#1D2A22')
+#:set C_ACCENT get_color_from_hex('#2E9E5B')
+#:set C_TEXT get_color_from_hex('#E8F0EA')
+#:set C_MUTED get_color_from_hex('#8FA397')
+#:set C_ERROR get_color_from_hex('#F87171')
+
+<Label>:
+    font_name: app.font_name
+    color: C_TEXT
+
+<TextInput>:
+    font_name: app.font_name
+
+<Card>:
+    canvas.before:
+        Color:
+            rgba: self.bg_color
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [self.radius]
+
+<RButton>:
+    canvas.before:
+        Color:
+            rgba: self.bg_color[0] * (1 - .22 * self.press_amt), self.bg_color[1] * (1 - .22 * self.press_amt), self.bg_color[2] * (1 - .22 * self.press_amt), self.bg_color[3]
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [self.radius]
+
+# آیکون برگ (با خطوط و بیضی رسم می‌شود تا به فونت وابسته نباشد)
+<LeafLogo@Widget>:
+    canvas:
+        PushMatrix
+        Rotate:
+            angle: 40
+            origin: self.center
+        Color:
+            rgba: 1, 1, 1, 1
+        Ellipse:
+            pos: self.center_x - self.width * .2, self.center_y - self.height * .38
+            size: self.width * .4, self.height * .76
+        Color:
+            rgba: C_ACCENT
+        Line:
+            points: self.center_x, self.center_y - self.height * .3, self.center_x, self.center_y + self.height * .3
+            width: dp(1.4)
+        PopMatrix
+
+# ============================ صفحه ورود ============================
+<LoginScreen>:
+    name: 'login'
+    canvas.before:
+        Color:
+            rgba: C_BG
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    ScrollView:
+        do_scroll_x: False
+        bar_width: 0
+        BoxLayout:
+            orientation: 'vertical'
+            size_hint_y: None
+            height: max(self.minimum_height, root.height)
+            padding: dp(28), dp(24)
+            spacing: dp(14)
+
+            Widget:
+                size_hint_y: 1
+
+            AnchorLayout:
+                id: logo_box
+                size_hint_y: None
+                height: min(root.height * .22, dp(170))
+                Image:
+                    source: app.logo_path
+                    size_hint: None, None
+                    size: min(root.width * .72, dp(280)), min(root.height * .22, dp(170))
+                    fit_mode: 'contain'
+
+            Label:
+                id: title_lbl
+                text: app.fa('پزشک گیاه')
+                font_size: sp(24)
+                bold: True
+                size_hint_y: None
+                height: dp(40)
+
+            Label:
+                id: subtitle_lbl
+                text: app.fa('تشخیص و درمان مشکلات گیاهان شما') if root.mode == 'login' else app.fa('یک حساب جدید بسازید')
+                font_size: sp(13)
+                color: C_MUTED
+                size_hint_y: None
+                height: dp(24)
+
+            Widget:
+                size_hint_y: None
+                height: dp(10)
+
+            Card:
+                id: f_user
+                size_hint_y: None
+                height: dp(52)
+                bg_color: C_SURFACE
+                radius: dp(12)
+                TextInput:
+                    id: user_input
+                    hint_text: app.fa('نام کاربری (انگلیسی)')
+                    multiline: False
+                    write_tab: False
+                    background_normal: ''
+                    background_active: ''
+                    background_color: 0, 0, 0, 0
+                    foreground_color: C_TEXT
+                    hint_text_color: C_MUTED
+                    cursor_color: C_ACCENT
+                    font_size: sp(15)
+                    padding: [dp(16), (self.height - self.line_height) / 2]
+                    on_text_validate: pass_input.focus = True
+
+            Card:
+                id: f_pass
+                size_hint_y: None
+                height: dp(52)
+                bg_color: C_SURFACE
+                radius: dp(12)
+                TextInput:
+                    id: pass_input
+                    hint_text: app.fa('رمز عبور')
+                    password: True
+                    multiline: False
+                    write_tab: False
+                    background_normal: ''
+                    background_active: ''
+                    background_color: 0, 0, 0, 0
+                    foreground_color: C_TEXT
+                    hint_text_color: C_MUTED
+                    cursor_color: C_ACCENT
+                    font_size: sp(15)
+                    padding: [dp(16), (self.height - self.line_height) / 2]
+                    on_text_validate: root.submit()
+
+            Label:
+                id: err
+                text: ''
+                color: C_ERROR
+                font_size: sp(13)
+                size_hint_y: None
+                height: dp(24)
+
+            RButton:
+                id: f_btn
+                size_hint_y: None
+                height: dp(52)
+                bg_color: C_ACCENT
+                radius: dp(12)
+                bold: True
+                font_size: sp(16)
+                color: 1, 1, 1, 1
+                text: app.fa('ورود') if root.mode == 'login' else app.fa('ثبت نام')
+                on_release: root.submit()
+
+            RButton:
+                id: f_switch
+                size_hint_y: None
+                height: dp(40)
+                bg_color: 0, 0, 0, 0
+                font_size: sp(14)
+                color: C_ACCENT
+                text: app.fa('حساب ندارید؟ ثبت نام') if root.mode == 'login' else app.fa('حساب دارید؟ ورود')
+                on_release: root.toggle_mode()
+
+            Widget:
+                size_hint_y: 1.4
+
+# ============================ صفحه چت ============================
+<ChatScreen>:
+    name: 'chat'
+    canvas.before:
+        Color:
+            rgba: C_BG
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    BoxLayout:
+        orientation: 'vertical'
+
+        # ---- نوار بالا ----
+        BoxLayout:
+            size_hint_y: None
+            height: dp(56)
+            padding: dp(10), dp(9)
+            spacing: dp(8)
+            canvas.before:
+                Color:
+                    rgba: C_BAR
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            RButton:
+                size_hint_x: None
+                width: max(dp(68), root.width * .20)
+                text: app.fa('گَف جدید')
+                font_size: sp(13)
+                bg_color: C_SURFACE
+                radius: dp(10)
+                on_release: root.new_chat()
+            RButton:
+                size_hint_x: None
+                width: max(dp(68), root.width * .20)
+                text: app.fa('پشت و پَسَلَه')
+                font_size: sp(13)
+                bg_color: C_SURFACE
+                radius: dp(10)
+                on_release: root.open_history()
+            Label:
+                text: app.fa('پزشک گیاه')
+                bold: True
+                font_size: sp(18)
+            RButton:
+                size_hint_x: None
+                width: max(dp(54), root.width * .16)
+                text: app.fa('بِرِم دَر')
+                font_size: sp(13)
+                bg_color: C_SURFACE
+                radius: dp(10)
+                on_release: root.logout()
+
+        # ---- پیام‌ها ----
+        ScrollView:
+            id: sv
+            do_scroll_x: False
+            bar_width: dp(3)
+            BoxLayout:
+                id: msg_box
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                padding: 0, dp(10)
+                spacing: dp(4)
+
+        # ---- پیشنهادهای سریع ----
+        ScrollView:
+            size_hint_y: None
+            height: root.chips_h
+            opacity: root.chips_h / dp(46)
+            disabled: not root.show_chips
+            do_scroll_y: False
+            bar_width: 0
+            BoxLayout:
+                id: chips
+                size_hint_x: None
+                width: self.minimum_width
+                padding: dp(10), dp(5)
+                spacing: dp(8)
+
+        # ---- پیش‌نمایش عکس پیوست ----
+        Card:
+            size_hint_y: None
+            height: root.preview_h
+            opacity: root.preview_h / dp(64)
+            disabled: not root.pending_image
+            bg_color: C_BAR
+            radius: 0
+            padding: dp(12), dp(6)
+            spacing: dp(10)
+            Image:
+                source: root.pending_image
+                size_hint: None, 1
+                width: dp(52)
+            Label:
+                text: app.fa('عکسوک گیات اومد')
+                text_size: self.size
+                halign: 'right'
+                valign: 'middle'
+                color: C_MUTED
+                font_size: sp(13)
+            RButton:
+                size_hint: None, None
+                size: (dp(32), dp(32)) if root.preview_h > dp(40) else (0, 0)
+                pos_hint: {'center_y': .5}
+                radius: dp(16)
+                bg_color: C_SURFACE
+                text: 'X'
+                font_name: 'Roboto'
+                on_release: root.remove_image()
+
+        # ---- نوار ورودی ----
+        BoxLayout:
+            size_hint_y: None
+            height: input_card.height + dp(16)
+            padding: dp(10), dp(8)
+            spacing: dp(8)
+            canvas.before:
+                Color:
+                    rgba: C_BAR
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+            AnchorLayout:
+                size_hint_x: None
+                width: dp(44)
+                anchor_y: 'bottom'
+                AttachButton:
+                    id: attach_button
+                    size_hint: None, None
+                    size: dp(44), dp(44)
+                    radius: dp(22)
+                    bg_color: C_SURFACE
+                    on_press: root.debug_log("+ press event received")
+                    on_release: root.open_picker()
+                    canvas.after:
+                        Color:
+                            rgba: 1, 1, 1, 1
+                        Line:
+                            points: self.center_x - dp(8), self.center_y, self.center_x + dp(8), self.center_y
+                            width: dp(1.6)
+                        Line:
+                            points: self.center_x, self.center_y - dp(8), self.center_x, self.center_y + dp(8)
+                            width: dp(1.6)
+
+            Card:
+                id: input_card
+                size_hint_y: None
+                height: msg_input.height
+                bg_color: C_SURFACE
+                radius: dp(22)
+                canvas.after:
+                    Color:
+                        rgba: C_ACCENT
+                    Line:
+                        rounded_rectangle: self.x, self.y, self.width, self.height, dp(22)
+                        width: dp(1.2)
+                PersianInput:
+                    id: msg_input
+                    hint_text: 'گیاهت چه باکیشه ، بوگو تا خش سرپاش کنم'
+
+            AnchorLayout:
+                size_hint_x: None
+                width: dp(44)
+                anchor_y: 'bottom'
+                RButton:
+                    size_hint: None, None
+                    size: dp(44), dp(44)
+                    radius: dp(22)
+                    bg_color: C_ACCENT if not root.busy else C_MUTED
+                    disabled: root.busy
+                    on_release: root.send()
+                    canvas.after:
+                        Color:
+                            rgba: 1, 1, 1, 1
+                        Line:
+                            points: self.center_x, self.center_y - dp(8), self.center_x, self.center_y + dp(8)
+                            width: dp(1.7)
+                        Line:
+                            points: self.center_x - dp(6), self.center_y + dp(2), self.center_x, self.center_y + dp(8), self.center_x + dp(6), self.center_y + dp(2)
+                            width: dp(1.7)

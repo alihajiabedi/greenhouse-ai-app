@@ -1,0 +1,21 @@
+# --- کلیدهای API (هرگز آپلود نشود) ---
+secrets_local.py
+
+# --- پایتون ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# --- ساخت اندروید (Buildozer / python-for-android) ---
+.buildozer/
+bin/
+*.apk
+*.aab
+
+# --- ادیتورها و سیستم‌عامل ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
